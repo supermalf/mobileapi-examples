@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Comparison Tool - MobileAPI.dev</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Device <span class="accent">Comparison</span> Tool</h1>
+    <p>Compare specs for 27,000+ devices &mdash; powered by <a href="https://mobileapi.dev" target="_blank">MobileAPI.dev</a></p>
+</header>
+
+<div class="api-key-bar">
+    <label for="api-key-input">API Key</label>
+    <input type="password" id="api-key-input" placeholder="Paste your MobileAPI key here">
+    <span class="hint">Free tier: 200 req/month. <a href="https://mobileapi.dev/signup/" target="_blank">Get a key</a></span>
+</div>
+
+<div class="container">
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <!-- Search inputs -->
+    <div class="search-row">
+        <div class="search-panel" id="search-panel-0">
+            <label for="search-0">Device 1</label>
+            <input type="text" id="search-0" placeholder="Search for a device..." autocomplete="off">
+            <div class="autocomplete-dropdown" id="dropdown-0"></div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="search-panel" id="search-panel-1">
+            <label for="search-1">Device 2</label>
+            <input type="text" id="search-1" placeholder="Search for a device..." autocomplete="off">
+            <div class="autocomplete-dropdown" id="dropdown-1"></div>
+        </div>
+    </div>
+
+    <!-- Selected device cards -->
+    <div class="device-cards">
+        <div class="device-card" id="card-0">
+            <p class="placeholder-text">Search and select a device above</p>
+        </div>
+        <div class="cards-vs">VS</div>
+        <div class="device-card" id="card-1">
+            <p class="placeholder-text">Search and select a device above</p>
+        </div>
+    </div>
+
+    <!-- Comparison tables -->
+    <div id="comparison-output">
+        <div class="empty-state">
+            <p>Select two devices to compare their specifications</p>
+            <p class="hint">Try searching for "iPhone 16 Pro" and "Samsung Galaxy S25 Ultra"</p>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Powered by <a href="https://mobileapi.dev" target="_blank">MobileAPI.dev</a> &mdash;
+    <a href="https://mobileapi.dev/docs/" target="_blank">Docs</a> &middot;
+    <a href="https://mobileapi.dev/signup/" target="_blank">Get Free API Key</a>
+</footer>
+
+<script src="app.js"></script>
+
+</body>
+</html>

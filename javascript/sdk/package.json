@@ -1,0 +1,29 @@
+{
+  "name": "mobileapi-sdk",
+  "version": "1.0.0",
+  "description": "Lightweight JavaScript SDK for MobileAPI.dev - device specifications for 27,000+ mobile devices",
+  "main": "mobileapi.js",
+  "type": "module",
+  "exports": {
+    ".": "./mobileapi.js"
+  },
+  "keywords": [
+    "mobileapi",
+    "mobile",
+    "device",
+    "specifications",
+    "smartphone",
+    "tablet",
+    "api",
+    "sdk",
+    "phone-specs",
+    "device-comparison"
+  ],
+  "author": "MobileAPI.dev",
+  "license": "MIT",
+  "homepage": "https://mobileapi.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mobileapi-dev/mobileapi-examples"
+  }
+}

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Comparison Tool - MobileAPI.dev</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #1a1d27;
+            --bg-card: #22252f;
+            --bg-input: #2a2d3a;
+            --border: #353849;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0b0;
+            --text-muted: #6b7185;
+            --accent: #00c853;
+            --accent-dim: #00a344;
+            --accent-bg: rgba(0, 200, 83, 0.08);
+            --danger: #ff5252;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --radius: 10px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        header h1 span { color: var(--accent); }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        header p a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        header p a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .search-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1.5rem;
+            align-items: start;
+            margin-bottom: 2rem;
+        }
+
+        .search-panel {
+            position: relative;
+        }
+
+        .search-panel label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .search-panel input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-panel input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-panel input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .vs-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 1.6rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-top: 4px;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            max-height: 320px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .autocomplete-dropdown.visible {
+            display: block;
+        }
+
+        .autocomplete-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.active {
+            background: var(--accent-bg);
+        }
+
+        .autocomplete-item img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        .autocomplete-item .item-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .autocomplete-item .item-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Selected device cards */
+        .device-cards {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .device-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.3s;
+        }
+
+        .device-card.has-device {
+            border-color: var(--accent-dim);
+        }
+
+        .device-card .placeholder-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .device-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .device-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .device-card .device-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .device-card .clear-btn {
+            margin-top: 0.75rem;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .device-card .clear-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .cards-vs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Comparison table */
+        .comparison-section {
+            margin-top: 1rem;
+        }
+
+        .comparison-section h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comparison-section h2::before {
+            content: "";
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 0.65rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+
+        .comparison-table th {
+            width: 22%;
+            color: var(--text-secondary);
+            font-weight: 500;
+            background: var(--bg-secondary);
+            white-space: nowrap;
+        }
+
+        .comparison-table td {
+            width: 39%;
+            word-break: break-word;
+        }
+
+        .comparison-table td.highlight {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state .hint {
+            font-size: 0.85rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .search-row,
+            .device-cards {
+                grid-template-columns: 1fr;
+            }
+            .vs-divider, .cards-vs {
+                padding: 0.5rem 0;
+            }
+            .comparison-table th { width: 30%; }
+            .comparison-table td { width: 35%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Device <span>Comparison</span> Tool</h1>
+    <p>Compare specs for 27,000+ devices &mdash; powered by <a href="https://mobileapi.dev" target="_blank">MobileAPI.dev</a></p>
+</header>
+
+<div class="container">
+
+    <!-- Search inputs -->
+    <div class="search-row">
+        <div class="search-panel" id="search-panel-1">
+            <label for="search-1">Device 1</label>
+            <input type="text" id="search-1" placeholder="Search for a device..." autocomplete="off">
+            <div class="autocomplete-dropdown" id="dropdown-1"></div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="search-panel" id="search-panel-2">
+            <label for="search-2">Device 2</label>
+            <input type="text" id="search-2" placeholder="Search for a device..." autocomplete="off">
+            <div class="autocomplete-dropdown" id="dropdown-2"></div>
+        </div>
+    </div>
+
+    <!-- Selected device cards -->
+    <div class="device-cards">
+        <div class="device-card" id="card-1">
+            <p class="placeholder-text">Search and select a device above</p>
+        </div>
+        <div class="cards-vs">VS</div>
+        <div class="device-card" id="card-2">
+            <p class="placeholder-text">Search and select a device above</p>
+        </div>
+    </div>
+
+    <!-- Comparison tables -->
+    <div id="comparison-output">
+        <div class="empty-state">
+            <p>Select two devices to compare their specifications</p>
+            <p class="hint">Try searching for "iPhone 16 Pro" and "Samsung Galaxy S25 Ultra"</p>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Powered by <a href="https://mobileapi.dev" target="_blank">MobileAPI.dev</a> &mdash;
+    <a href="https://mobileapi.dev/docs/" target="_blank">Docs</a> &middot;
+    <a href="https://mobileapi.dev/signup/" target="_blank">Get Free API Key</a>
+</footer>
+
+<script>
+(function() {
+    "use strict";
+
+    // State
+    const state = {
+        devices: [null, null],   // Full device data for slot 0 and 1
+        specs: [{}, {}],         // Specs keyed by category for each slot
+    };
+
+    const specCategories = [
+        { key: "display", label: "Display" },
+        { key: "platform", label: "Platform" },
+        { key: "memory", label: "Memory" },
+        { key: "cameras", label: "Cameras" },
+        { key: "battery", label: "Battery" },
+        { key: "body", label: "Body" },
+        { key: "network", label: "Network" },
+        { key: "sound", label: "Sound" },
+        { key: "communications", label: "Communications" },
+        { key: "features", label: "Features" },
+        { key: "miscellaneous", label: "Miscellaneous" },
+    ];
+
+    // Debounce helper
+    function debounce(fn, ms) {
+        let timer;
+        return function(...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn.apply(this, args), ms);
+        };
+    }
+
+    // Fetch helpers
+    async function apiGet(path) {
+        const resp = await fetch(path);
+        if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            throw new Error(err.error || `HTTP ${resp.status}`);
+        }
+        return resp.json();
+    }
+
+    // ------------------------------------------------------------------
+    // Autocomplete
+    // ------------------------------------------------------------------
+    function setupAutocomplete(slot) {
+        const input = document.getElementById(`search-${slot + 1}`);
+        const dropdown = document.getElementById(`dropdown-${slot + 1}`);
+        let activeIndex = -1;
+        let items = [];
+
+        const doSearch = debounce(async function(query) {
+            if (query.length < 2) {
+                dropdown.classList.remove("visible");
+                return;
+            }
+            try {
+                const data = await apiGet(`/api/autocomplete?name=${encodeURIComponent(query)}`);
+                items = data.results || [];
+                renderDropdown();
+            } catch (e) {
+                console.error("Autocomplete error:", e);
+            }
+        }, 250);
+
+        function renderDropdown() {
+            if (items.length === 0) {
+                dropdown.classList.remove("visible");
+                return;
+            }
+            dropdown.innerHTML = items.map((device, i) => {
+                const imgSrc = device.main_image_b64
+                    ? `data:image/png;base64,${device.main_image_b64}`
+                    : "";
+                const imgTag = imgSrc
+                    ? `<img src="${imgSrc}" alt="">`
+                    : `<div style="width:36px;height:36px;background:var(--bg-input);border-radius:4px;flex-shrink:0;"></div>`;
+                return `<div class="autocomplete-item${i === activeIndex ? ' active' : ''}" data-index="${i}">
+                    ${imgTag}
+                    <div>
+                        <div class="item-name">${escapeHtml(device.name)}</div>
+                    </div>
+                </div>`;
+            }).join("");
+            dropdown.classList.add("visible");
+        }
+
+        input.addEventListener("input", function() {
+            activeIndex = -1;
+            doSearch(this.value.trim());
+        });
+
+        input.addEventListener("keydown", function(e) {
+            if (!dropdown.classList.contains("visible")) return;
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                activeIndex = Math.min(activeIndex + 1, items.length - 1);
+                renderDropdown();
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                activeIndex = Math.max(activeIndex - 1, 0);
+                renderDropdown();
+            } else if (e.key === "Enter" && activeIndex >= 0) {
+                e.preventDefault();
+                selectDevice(slot, items[activeIndex]);
+                dropdown.classList.remove("visible");
+            } else if (e.key === "Escape") {
+                dropdown.classList.remove("visible");
+            }
+        });
+
+        dropdown.addEventListener("click", function(e) {
+            const item = e.target.closest(".autocomplete-item");
+            if (!item) return;
+            const idx = parseInt(item.dataset.index);
+            selectDevice(slot, items[idx]);
+            dropdown.classList.remove("visible");
+        });
+
+        // Close dropdown on outside click
+        document.addEventListener("click", function(e) {
+            if (!e.target.closest(`#search-panel-${slot + 1}`)) {
+                dropdown.classList.remove("visible");
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Select and load device
+    // ------------------------------------------------------------------
+    async function selectDevice(slot, deviceSummary) {
+        const input = document.getElementById(`search-${slot + 1}`);
+        input.value = deviceSummary.name;
+
+        // Show loading state on card
+        const card = document.getElementById(`card-${slot + 1}`);
+        card.innerHTML = `<div class="loading-spinner"></div><p style="margin-top:0.75rem;color:var(--text-secondary);font-size:0.85rem;">Loading...</p>`;
+        card.classList.remove("has-device");
+
+        try {
+            // Fetch full device data
+            const device = await apiGet(`/api/device/${deviceSummary.id}`);
+            state.devices[slot] = device;
+            state.specs[slot] = {};
+
+            renderDeviceCard(slot);
+
+            // Fetch all spec categories in parallel
+            const specPromises = specCategories.map(async (cat) => {
+                try {
+                    const data = await apiGet(`/api/device/${device.id}/${cat.key}`);
+                    state.specs[slot][cat.key] = data;
+                } catch (e) {
+                    state.specs[slot][cat.key] = null;
+                }
+            });
+            await Promise.all(specPromises);
+
+            renderComparison();
+        } catch (e) {
+            card.innerHTML = `<p style="color:var(--danger);">Failed to load device</p>`;
+            console.error(e);
+        }
+    }
+
+    function clearDevice(slot) {
+        state.devices[slot] = null;
+        state.specs[slot] = {};
+        const card = document.getElementById(`card-${slot + 1}`);
+        card.innerHTML = `<p class="placeholder-text">Search and select a device above</p>`;
+        card.classList.remove("has-device");
+        document.getElementById(`search-${slot + 1}`).value = "";
+        renderComparison();
+    }
+
+    // ------------------------------------------------------------------
+    // Rendering
+    // ------------------------------------------------------------------
+    function renderDeviceCard(slot) {
+        const device = state.devices[slot];
+        if (!device) return;
+
+        const card = document.getElementById(`card-${slot + 1}`);
+        const imgSrc = device.main_image_b64
+            ? `data:image/png;base64,${device.main_image_b64}`
+            : "";
+        const imgTag = imgSrc
+            ? `<img src="${imgSrc}" alt="${escapeHtml(device.name)}">`
+            : "";
+
+        card.innerHTML = `
+            ${imgTag}
+            <h3>${escapeHtml(device.name)}</h3>
+            <button class="clear-btn" onclick="window.__clearDevice(${slot})">Remove</button>
+        `;
+        card.classList.add("has-device");
+    }
+
+    function renderComparison() {
+        const output = document.getElementById("comparison-output");
+
+        // Need both devices to compare
+        if (!state.devices[0] || !state.devices[1]) {
+            if (state.devices[0] || state.devices[1]) {
+                output.innerHTML = `<div class="empty-state"><p>Select one more device to start comparing</p></div>`;
+            } else {
+                output.innerHTML = `<div class="empty-state">
+                    <p>Select two devices to compare their specifications</p>
+                    <p class="hint">Try searching for "iPhone 16 Pro" and "Samsung Galaxy S25 Ultra"</p>
+                </div>`;
+            }
+            return;
+        }
+
+        let html = "";
+
+        for (const cat of specCategories) {
+            const spec0 = state.specs[0][cat.key];
+            const spec1 = state.specs[1][cat.key];
+
+            if (!spec0 && !spec1) continue;
+
+            // Collect all keys from both specs
+            const allKeys = new Set();
+            if (spec0) Object.keys(spec0).forEach(k => allKeys.add(k));
+            if (spec1) Object.keys(spec1).forEach(k => allKeys.add(k));
+
+            // Remove metadata keys
+            const skipKeys = new Set(["id", "device", "device_id"]);
+            const keys = [...allKeys].filter(k => !skipKeys.has(k));
+
+            if (keys.length === 0) continue;
+
+            html += `<div class="comparison-section"><h2>${escapeHtml(cat.label)}</h2>`;
+            html += `<table class="comparison-table"><thead><tr>
+                <th>Spec</th>
+                <th>${escapeHtml(state.devices[0].name)}</th>
+                <th>${escapeHtml(state.devices[1].name)}</th>
+            </tr></thead><tbody>`;
+
+            for (const key of keys) {
+                const val0 = spec0 ? formatValue(spec0[key]) : "-";
+                const val1 = spec1 ? formatValue(spec1[key]) : "-";
+                const label = formatKey(key);
+
+                html += `<tr>
+                    <th>${escapeHtml(label)}</th>
+                    <td>${escapeHtml(val0)}</td>
+                    <td>${escapeHtml(val1)}</td>
+                </tr>`;
+            }
+
+            html += `</tbody></table></div>`;
+        }
+
+        if (!html) {
+            html = `<div class="empty-state"><p>Loading specifications...</p><div class="loading-spinner"></div></div>`;
+        }
+
+        output.innerHTML = html;
+    }
+
+    // ------------------------------------------------------------------
+    // Utilities
+    // ------------------------------------------------------------------
+    function formatKey(key) {
+        return key
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function formatValue(val) {
+        if (val === null || val === undefined || val === "") return "-";
+        if (typeof val === "object") {
+            if (Array.isArray(val)) return val.join(", ");
+            return JSON.stringify(val);
+        }
+        return String(val);
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Global clear handler
+    window.__clearDevice = clearDevice;
+
+    // Initialize
+    setupAutocomplete(0);
+    setupAutocomplete(1);
+})();
+</script>
+
+</body>
+</html>
